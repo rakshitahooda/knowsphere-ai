@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "KnowSphere AI — frontend (React + TypeScript + Vite)",
+  "description": "KnowSphere AI: frontend (React + TypeScript + Vite)",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

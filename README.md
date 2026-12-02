@@ -2,7 +2,7 @@
 
 Chat with your own documents, locally. KnowSphere AI ingests PDFs, TXT, Markdown
 and DOCX files, indexes them into a local vector store (ChromaDB), and answers
-your questions with an LLM — grounded in retrieved passages, streamed token by
+your questions with an LLM, grounded in retrieved passages, streamed token by
 token, with clickable source citations (document name + page + chunk reference).
 
 The **default workflow is 100% local and key-free**: embeddings run on CPU via
@@ -15,24 +15,24 @@ eligible `:free` models) without code changes.
 
 ## Features
 
-- 📄 **Document ingestion** — drag & drop upload (PDF·TXT·MD·DOCX, ≤ 20 MB) with
+- 📄 **Document ingestion**: drag & drop upload (PDF·TXT·MD·DOCX, ≤ 20 MB) with
   per-file progress, validation errors and duplicate detection; Word-boundary
   chunking with overlap; page numbers preserved for PDFs.
-- 💬 **Streaming RAG chat** — questions retrieve the top-k most similar chunks
+- 💬 **Streaming RAG chat**: questions retrieve the top-k most similar chunks
   (configurable k and similarity floor), build a grounded prompt, and stream the
   answer over Server-Sent Events. When the documents don't contain the answer,
-  the assistant says so instead of guessing — citations are never fabricated.
-- 🔎 **Citations** — every answer carries `meta` citations up front (name, page,
+  the assistant says so instead of guessing; citations are never fabricated.
+- 🔎 **Citations**: every answer carries `meta` citations up front (name, page,
   chunk reference, snippet); rendered as expandable source cards.
-- 🗂 **Conversations** — rename and delete conversations (with confirmation),
+- 🗂 **Conversations**: rename and delete conversations (with confirmation),
   history persisted in SQLite; previous turns are included in later prompts.
-- 🔐 **Prompt-injection defense** — retrieved document text is treated as
+- 🔐 **Prompt-injection defense**: retrieved document text is treated as
   untrusted data inside `<context>` delimiters; instructions inside documents
   are never followed.
-- 🌐 **Provider-agnostic LLM layer** — one `LLMProvider` interface with Ollama
+- 🌐 **Provider-agnostic LLM layer**: one `LLMProvider` interface with Ollama
   (default, local, key-free) and OpenRouter (optional) adapters; embeddings
   behind a separate `Embedder` interface.
-- 🖥 **Two run modes** — Vite dev server (default) or FastAPI serving the built
+- 🖥 **Two run modes**: Vite dev server (default) or FastAPI serving the built
   frontend from `frontend/dist` (opt-in).
 
 ## Technology stack
@@ -68,7 +68,7 @@ eligible `:free` models) without code changes.
 
 Everything crosses clean boundaries: routing → pipeline → `Retriever`
 (Embedder + Chroma) → `LLMProvider` (streaming) → SQLite history. No SDK
-wrappers in the LLM adapters — plain HTTP with `httpx`.
+wrappers in the LLM adapters: plain HTTP with `httpx`.
 
 ## Project structure
 
@@ -105,15 +105,15 @@ knowsphere-ai/
 
 ## Prerequisites
 
-- **Python 3.10+** (tested on 3.11.9) — [python.org](https://www.python.org/downloads/windows/)
+- **Python 3.10+** (tested on 3.11.9): [python.org](https://www.python.org/downloads/windows/)
   (check *Add to PATH* during install).
-- **Node.js 18+** (tested on 24.x) — [nodejs.org](https://nodejs.org/).
-- **Ollama** (for the default local LLM) — [ollama.com/download](https://ollama.com/download).
+- **Node.js 18+** (tested on 24.x): [nodejs.org](https://nodejs.org/).
+- **Ollama** (for the default local LLM): [ollama.com/download](https://ollama.com/download).
 - Optional: an OpenRouter API key (cloud models). Free/local setup needs **no keys**.
 
 > Windows 11 note: if the PowerShell execution policy blocks `npm.ps1` /
 > `Activate.ps1`, use the explicit executables shown below (`npm.cmd`,
-> `.venv\Scripts\python.exe`) — no policy changes required.
+> `.venv\Scripts\python.exe`). No policy changes required.
 
 ---
 
@@ -147,7 +147,7 @@ ollama serve                 :: if not already running as a service
 `OLLAMA_CHAT_MODEL` in `.env` selects the model (any instruct model works,
 e.g. `mistral:7b`, `llama3.2:3b` for smaller machines).
 
-### 3. Frontend (development — recommended daily mode)
+### 3. Frontend (development, recommended daily mode)
 
 ```bat
 cd frontend
@@ -161,11 +161,11 @@ backend on port 8000, so backend and frontend run side by side and hot-reload.
 ### How to run locally (dev, two terminals)
 
 ```bat
-:: terminal 1 — backend
+:: terminal 1: backend
 cd backend
 .venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 
-:: terminal 2 — frontend
+:: terminal 2: frontend
 cd frontend
 npm.cmd run dev
 ```
@@ -175,7 +175,7 @@ Verify the backend directly: <http://127.0.0.1:8000/api/health>.
 ### How to run tests
 
 ```bat
-:: backend (fully offline — fake providers, no Ollama/model needed)
+:: backend (fully offline: fake providers, no Ollama/model needed)
 cd backend
 .venv\Scripts\python.exe -m pytest -v
 
@@ -192,7 +192,7 @@ npm.cmd run build       :: tsc --noEmit + vite build
 
 ## Production mode (optional)
 
-FastAPI can serve the built React app itself — one process, one port:
+FastAPI can serve the built React app itself: one process, one port:
 
 ```bat
 cd frontend && npm.cmd run build         :: produces frontend/dist
@@ -234,14 +234,14 @@ Copy `.env.example` → `.env` and edit. All defaults are local & key-free.
 | `DATA_DIR` | `data` | runtime storage root (SQLite, Chroma, uploads) |
 | `MAX_UPLOAD_BYTES` | `20971520` | 20 MB upload cap |
 | `CHUNK_MAX_CHARS` / `CHUNK_OVERLAP_CHARS` | `1000` / `200` | chunking shape |
-| `RETRIEVAL_TOP_K` | `5` | chunks fetched per question (per-request override 1–20) |
+| `RETRIEVAL_TOP_K` | `5` | chunks fetched per question (per-request override 1-20) |
 | `MIN_SIMILARITY` | `0.30` | cosine-similarity floor; lower = more permissive |
 | `CHAT_HISTORY_MESSAGES` | `8` | recent turns included in prompts |
 | `SERVE_FRONTEND` | `0` | `1` = backend serves `frontend/dist` (production mode) |
 | `FRONTEND_DIST_DIR` | `frontend/dist` | build output location (relative to the project root) |
 | `CORS_ORIGINS` | `http://localhost:5173` | comma-separated allowed origins |
 
-Secrets: `OPENROUTER_API_KEY` is read from the environment / `.env` only — it is
+Secrets: `OPENROUTER_API_KEY` is read from the environment / `.env` only; it is
 never sent to, or embedded in, the frontend (the browser only ever talks to
 `/api/*` through the same-origin proxy).
 
@@ -265,7 +265,7 @@ served by FastAPI; sample document: `space-handbook.txt`, local model:
 for exactly how they were produced.
 
 ![Main dashboard](docs/screenshots/home.png)
-*Main dashboard — document library with the ingested handbook (`ready`),
+*Main dashboard: document library with the ingested handbook (`ready`),
 drag & drop upload zone, conversation sidebar and the live `Connected`
 health badge.*
 
@@ -280,12 +280,12 @@ progress, validation errors and duplicate detection.*
 expanded to show the retrieved snippet the answer was built from.*
 
 ![Conversation sidebar](docs/screenshots/conversations.png)
-*Conversation sidebar — hovering a conversation reveals the inline rename
+*Conversation sidebar: hovering a conversation reveals the inline rename
 (pencil) and delete (trash) controls; delete opens a confirmation dialog
 before anything is removed.*
 
 ![Production mode](docs/screenshots/production-mode.png)
-*Production mode — FastAPI serving the built React app from `frontend/dist`
+*Production mode: FastAPI serving the built React app from `frontend/dist`
 (`SERVE_FRONTEND=1`) on a single port: `/api/*` and the SPA share one origin,
 and the conversation above was re-opened after a full page reload to show
 SQLite-persisted history.*
@@ -305,17 +305,17 @@ npm warn install-scripts 1 package has install scripts not yet covered by allowS
 
 What this is: esbuild's `postinstall` validates the CPU/OS and wires up the
 prebuilt binary from its platform package (`@esbuild/win32-x64` on Windows 11).
-We **reviewed** the script (`frontend/node_modules/esbuild/install.js`) — it is
+We **reviewed** the script (`frontend/node_modules/esbuild/install.js`); it is
 the upstream, no-network installer that only copies an already-downloaded
 optional dependency.
 
 Safe procedure on this project:
 
-1. Leave the warning as-is — the project builds without running the script
+1. Leave the warning as-is: the project builds without running the script
    (verified; the binary package is installed as an npm optional dependency).
 2. If you want a warning-free install, review the script yourself
    (`node_modules/esbuild/install.js`) and then approve that single package
-   deliberately — never blanket-approve:
+   deliberately, never blanket-approve:
    ```bat
    npm.cmd install-scripts approve esbuild
    ```
@@ -330,14 +330,14 @@ sentence-transformers model caches live in the user profile
 
 ### Secret audit (M6)
 
-- No real API keys anywhere in the tree — only empty placeholders and two
+- No real API keys anywhere in the tree: only empty placeholders and two
   intentional dummy keys in offline tests (`sk-offline-test`, `sk-test-offline`).
 - `.env` is not present in a fresh clone and never committed; if you create it
   locally it is already ignored.
 - The frontend bundle contains no credentials; `grep` across `src/` confirms no
   key material is logged or embedded.
 
-### Docker decision — skipped (deliberately)
+### Docker decision: skipped (deliberately)
 
 Docker Compose was evaluated and **not** implemented. Honest reasons:
 
@@ -351,7 +351,7 @@ Docker Compose was evaluated and **not** implemented. Honest reasons:
   noticeably slower for SQLite + Chroma persist operations.
 
 If you later want it: it would be a small `backend`-only compose file with
-`./data` bind-mounted for persistence and `SERVE_FRONTEND=1` — nothing in the
+`./data` bind-mounted for persistence and `SERVE_FRONTEND=1`; nothing in the
 code would change. Native remains the documented path.
 
 ## Roadmap
@@ -370,17 +370,17 @@ code would change. Native remains the documented path.
 - **Quality depends on the model and corpus.** Answers are grounded in retrieved
   chunks, but the LLM (local 8B-class) can still phrase or summarize imperfectly;
   citations point to the retrieved evidence, not guaranteed verbatim quotes.
-- **No OCR** — image-only PDFs yield no text and, correctly, no citations.
+- **No OCR**: image-only PDFs yield no text and, correctly, no citations.
 - **Embedding model is English-centric** (`all-MiniLM-L6-v2`); other languages
   retrieve with reduced accuracy.
-- **Top-k similarity floor** is a fixed cosine threshold per request (0–1).
+- **Top-k similarity floor** is a fixed cosine threshold per request (0-1).
   No hyde/rerank; consider `MIN_SIMILARITY=0` for small corpora.
-- **Single concurrent user assumption** — SQLite + per-process ingestor; there
+- **Single concurrent user assumption**: SQLite + per-process ingestor; there
   is no auth. Suitable for personal/local use only. Not hardened for hostile
   multi-user deployments (though prompt-injection defenses are in place).
-- **First upload loads the model** — embedding model download (~90 MB) happens
+- **First upload loads the model**: embedding model download (~90 MB) happens
   on first ingestion with the real provider (offline in tests).
-- **Scanned frontends**: production serving is plain FileResponse over Uvicorn —
+- **Scanned frontends**: production serving is plain FileResponse over Uvicorn;
   fine for the intended single-user LAN/local use; put it behind a real web
   server/proxy if you expose it.
 
@@ -388,24 +388,24 @@ code would change. Native remains the documented path.
 
 | Symptom | Fix |
 |---------|-----|
-| Connection badge “Offline” | Backend not running — start uvicorn (port 8000). |
+| Connection badge “Offline” | Backend not running: start uvicorn (port 8000). |
 | Chat error `provider_unavailable` | Ollama not running (`ollama serve`) or wrong `OLLAMA_BASE_URL`. |
 | Chat error `provider_not_configured` | `LLM_PROVIDER=openrouter` with an empty `OPENROUTER_API_KEY`. |
-| First upload is slow | Embedding model download (~90 MB) on first use — subsequent uploads are fast. |
+| First upload is slow | Embedding model download (~90 MB) on first use; subsequent uploads are fast. |
 | `Upload failed 409` | Same filename already ingested (dedupe); rename the file. |
 | `Upload failed 415` | Unsupported file type (allowed: PDF/TXT/MD/DOCX). |
 | PowerShell blocks npm/python scripts | Use `npm.cmd` and `.venv\Scripts\python.exe` directly. |
-| `npm install` shows esbuild warning | See “Dependency & security notes” above — safe to leave, or approve after review. |
+| `npm install` shows esbuild warning | See “Dependency & security notes” above; safe to leave, or approve after review. |
 | Port 8000/5173 already in use | Change `--port` / Vite will pick 5174 (update `CORS_ORIGINS` if needed). |
 
 ## Resource notes (16 GB RAM target)
 
-- `all-MiniLM-L6-v2` on CPU ≈ 90 MB model footprint — comfortable.
-- A 7–8B Q4 model in Ollama needs ~5–7 GB; keep browser tabs modest while
+- `all-MiniLM-L6-v2` on CPU ≈ 90 MB model footprint: comfortable.
+- A 7-8B Q4 model in Ollama needs ~5-7 GB; keep browser tabs modest while
   chatting. Prefer `llama3.2:3b` on tighter budgets.
 - Embedding batches are kept small (M3) to respect the CPU/memory budget.
 
 **Status disclaimer:** runs its full offline test suite green and is verified
 with live local smoke runs (dev + production mode), but it has *not* been audited
-or load-tested — treat it as local personal software, not a
+or load-tested; treat it as local personal software, not a
 deployed production service.
