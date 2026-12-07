@@ -79,12 +79,12 @@ knowsphere-ai/
 │   │   ├── main.py                # FastAPI app factory, CORS, lifespan, optional SPA mount
 │   │   ├── config.py              # Settings from .env, storage paths
 │   │   ├── static.py              # opt-in production frontend serving (M6)
-│   │   ├── api/                   # routers: health, documents, chat/conversations
+│   │   ├── api/                   # routers: health.py, routes_docs.py, routes_chat.py
 │   │   ├── core/
 │   │   │   ├── llm/               # LLMProvider protocol + Ollama/OpenRouter/fake adapters
 │   │   │   ├── embeddings/        # Embedder protocol + sentence-transformers/fake adapters
 │   │   │   └── retrieval/         # Chroma wrapper + query Retriever
-│   │   ├── rag_pipeline.py        # retrieval → prompt → SSE stream → persistence
+│   │   │   └── rag_pipeline.py        # retrieval - prompt - SSE stream - persistence
 │   │   ├── ingestion/             # parse → chunk → embed → index (documents)
 │   │   ├── db/                    # SQLite repositories (documents, conversations)
 │   │   └── prompts/               # versioned prompt templates (txt files)
