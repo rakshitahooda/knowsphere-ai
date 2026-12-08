@@ -25,5 +25,23 @@
     "vite": "^6.0.3",
     "vitest": "^4.1.12"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "author": "Rakshita Hooda",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rakshitahooda/knowsphere-ai.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rakshitahooda/knowsphere-ai/issues"
+  },
+  "keywords": [
+    "react",
+    "typescript",
+    "vite",
+    "rag",
+    "ollama"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
 }
