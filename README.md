@@ -409,3 +409,7 @@ code would change. Native remains the documented path.
 with live local smoke runs (dev + production mode), but it has *not* been audited
 or load-tested; treat it as local personal software, not a
 deployed production service.
+
+## License
+
+This project is released under the MIT License. See [LICENSE](LICENSE) for the full text.
