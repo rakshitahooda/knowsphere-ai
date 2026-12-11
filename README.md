@@ -227,6 +227,7 @@ Copy `.env.example` → `.env` and edit. All defaults are local & key-free.
 | `OLLAMA_BASE_URL` | `http://localhost:11434` | Ollama API endpoint |
 | `OLLAMA_CHAT_MODEL` | `llama3.1:8b` | Ollama model tag |
 | `OPENROUTER_API_KEY` | *(empty)* | required only when `LLM_PROVIDER=openrouter` |
+| `OPENROUTER_BASE_URL` | `https://openrouter.ai/api/v1` | OpenRouter API base URL |
 | `OPENROUTER_CHAT_MODEL` | `meta-llama/llama-3.3-70b-instruct:free` | OpenRouter model id |
 | `EMBEDDING_PROVIDER` | `sentence-transformers` | or `fake` (offline tests) |
 | `EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | local CPU embedding model |
