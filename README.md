@@ -188,6 +188,21 @@ npm.cmd run build       :: tsc --noEmit + vite build
 > One test is skipped by default (`KNOWSPHERE_EMBED_SMOKE=1` opts in): it loads
 > the *real* sentence-transformers model and downloads it on first run.
 
+### How to run the backend tests on macOS/Linux
+
+The tests themselves run offline (fake providers, no Ollama and no model download), but several test modules import the vector store at collection time, so install the ML requirements too, exactly as in the Windows setup above:
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pip install -r requirements-ml.txt
+python -m pytest -v
+```
+
+`requirements.txt` already includes pytest and httpx (for FastAPI's TestClient). With only `requirements.txt` installed, collection stops with `ModuleNotFoundError: No module named 'chromadb'` from the vector-store tests.
+
 ---
 
 ## Production mode (optional)
