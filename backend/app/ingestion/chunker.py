@@ -28,12 +28,20 @@ class ChunkerConfig:
     min_chars: int = 80
 
     def __post_init__(self) -> None:
+        for name in ("max_chars", "overlap_chars", "min_chars"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise ValueError(f"{name} must be an integer")
         if self.max_chars < 1:
             raise ValueError("max_chars must be positive")
         if self.overlap_chars < 0:
             raise ValueError("overlap_chars must be >= 0")
         if self.overlap_chars >= self.max_chars:
             raise ValueError("overlap_chars must be smaller than max_chars")
+        if self.min_chars < 0:
+            raise ValueError("min_chars must be >= 0")
+        if self.min_chars > self.max_chars:
+            raise ValueError("min_chars must not exceed max_chars")
 
 
 @dataclass(frozen=True, slots=True)

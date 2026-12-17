@@ -82,6 +82,41 @@ def test_negative_overlap_rejected() -> None:
         ChunkerConfig(max_chars=100, overlap_chars=-1)
 
 
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"max_chars": True},
+        {"max_chars": 100.5},
+        {"max_chars": "100"},
+        {"overlap_chars": 1.5},
+        {"overlap_chars": False},
+        {"min_chars": 2.5},
+        {"min_chars": "80"},
+        {"min_chars": None},
+    ],
+)
+def test_non_integer_sizes_rejected(kwargs: dict) -> None:
+    base = {"max_chars": 100, "overlap_chars": 10, "min_chars": 5}
+    base.update(kwargs)
+    with pytest.raises(ValueError, match="must be an integer"):
+        ChunkerConfig(**base)
+
+
+def test_negative_min_chars_rejected() -> None:
+    with pytest.raises(ValueError, match="min_chars"):
+        ChunkerConfig(max_chars=100, overlap_chars=10, min_chars=-1)
+
+
+def test_min_chars_above_max_rejected() -> None:
+    with pytest.raises(ValueError, match="must not exceed"):
+        ChunkerConfig(max_chars=100, overlap_chars=10, min_chars=101)
+
+
+def test_min_chars_equal_to_max_allowed() -> None:
+    cfg = ChunkerConfig(max_chars=100, overlap_chars=10, min_chars=100)
+    assert cfg.min_chars == cfg.max_chars
+
+
 # --------------------------------------------------------------------- #
 # section → chunk level                                                  #
 # --------------------------------------------------------------------- #
