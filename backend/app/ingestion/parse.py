@@ -51,6 +51,20 @@ class TextSection:
     page: int | None  # 1-based page number (PDF only; None = not applicable)
     section: int  # 1-based ordinal of the block within the document
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.text, str):
+            raise ValueError("TextSection text must be a string")
+        if self.page is not None and (
+            isinstance(self.page, bool) or not isinstance(self.page, int) or self.page < 1
+        ):
+            raise ValueError("TextSection page must be a positive integer or None")
+        if (
+            isinstance(self.section, bool)
+            or not isinstance(self.section, int)
+            or self.section < 1
+        ):
+            raise ValueError("TextSection section must be a positive integer")
+
 
 def parse_document(data: bytes, original_name: str) -> list[TextSection]:
     """Parse *any* supported document from its raw bytes into sections.

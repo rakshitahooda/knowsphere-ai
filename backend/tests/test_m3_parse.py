@@ -132,3 +132,18 @@ def test_sections_carried_by_api_contract(tmp_path: Path) -> None:
     """TextSection stays frozen dataclass with stable field names."""
     section = TextSection(text="x", page=3, section=4)
     assert (section.text, section.page, section.section) == ("x", 3, 4)
+
+
+def test_textsection_rejects_wrong_typed_metadata() -> None:
+    """Provenance fields are 1-based ints; bad values fail at construction."""
+    with pytest.raises(ValueError, match="text must be a string"):
+        TextSection(text=123, page=1, section=1)  # type: ignore[arg-type]
+    for bad_page in (0, -1, 1.5, True, "3"):
+        with pytest.raises(ValueError, match="page must be a positive integer"):
+            TextSection(text="x", page=bad_page, section=1)  # type: ignore[arg-type]
+    for bad_section in (0, -2, 2.0, False, "1", None):
+        with pytest.raises(ValueError, match="section must be a positive integer"):
+            TextSection(text="x", page=None, section=bad_section)  # type: ignore[arg-type]
+    # Valid edge cases stay valid: no page, first page and section.
+    section = TextSection(text="x", page=None, section=1)
+    assert (section.page, section.section) == (None, 1)
