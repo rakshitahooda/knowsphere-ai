@@ -180,6 +180,20 @@ def test_empty_section_list_yields_no_chunks() -> None:
     assert chunk_sections([], ChunkerConfig()) == []
 
 
+def test_chunk_sections_rejects_wrong_typed_inputs() -> None:
+    cfg = ChunkerConfig()
+    good = section("real text here")
+    for bad_sections in (None, "text", b"text", 42, [good, "not a section"], [None]):
+        with pytest.raises(ValueError, match="TextSection"):
+            chunk_sections(bad_sections, cfg)  # type: ignore[arg-type]
+    for bad_config in (None, "cfg", object()):
+        with pytest.raises(ValueError, match="ChunkerConfig"):
+            chunk_sections([good], bad_config)  # type: ignore[arg-type]
+    # A generator of sections is materialized once and still chunks.
+    chunks = chunk_sections(iter([good]), cfg)
+    assert chunks and chunks[0].text == "real text here"
+
+
 def test_whitespace_only_section_skipped() -> None:
     chunks = chunk_sections(
         [section("   \n  "), section("real text here", page=2)],

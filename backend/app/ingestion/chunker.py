@@ -61,6 +61,17 @@ def chunk_sections(
     config: ChunkerConfig,
 ) -> list[Chunk]:
     """Chunk every section, preserving page/section metadata per chunk."""
+    if not isinstance(config, ChunkerConfig):
+        raise ValueError("config must be a ChunkerConfig")
+    if sections is None or isinstance(sections, (str, bytes)):
+        raise ValueError("sections must be an iterable of TextSection values")
+    try:
+        section_list = list(sections)
+    except TypeError:
+        raise ValueError("sections must be an iterable of TextSection values") from None
+    if any(not isinstance(section, TextSection) for section in section_list):
+        raise ValueError("sections must contain only TextSection values")
+    sections = section_list
     if not sections:
         return []
     chunks: list[Chunk] = []
