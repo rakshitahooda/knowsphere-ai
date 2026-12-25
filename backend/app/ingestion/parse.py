@@ -71,6 +71,12 @@ def parse_document(data: bytes, original_name: str) -> list[TextSection]:
 
     Format is decided by ``original_name``'s suffix.
     """
+    if not isinstance(original_name, str) or not original_name.strip():
+        raise UnsupportedDocumentError("upload has no filename")
+    if isinstance(data, (bytearray, memoryview)):
+        data = bytes(data)
+    if not isinstance(data, bytes):
+        raise DocumentParseError("document data must be bytes")
     suffix = Path(original_name).suffix.lower()
     if suffix not in SUPPORTED_SUFFIXES:
         supported = ", ".join(sorted(SUPPORTED_SUFFIXES))

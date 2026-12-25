@@ -128,6 +128,21 @@ def test_unsupported_extension_is_rejected(tmp_path: Path) -> None:
         parse_document(b"MZ fake executable", "setup.exe")
 
 
+def test_parse_document_rejects_wrong_typed_inputs() -> None:
+    """Non-string names and non-bytes payloads fail with the domain taxonomy."""
+    for bad_name in ("", "   ", None, 42):
+        with pytest.raises(UnsupportedDocumentError, match="no filename"):
+            parse_document(b"text", bad_name)  # type: ignore[arg-type]
+    for bad_data in ("text", 42, None, ["text"]):
+        with pytest.raises(DocumentParseError, match="must be bytes"):
+            parse_document(bad_data, "notes.txt")  # type: ignore[arg-type]
+    # Other bytes-like payloads are accepted and normalized.
+    sections = parse_document(bytearray(b"hello bytearray"), "notes.txt")
+    assert sections[0].text == "hello bytearray"
+    sections = parse_document(memoryview(b"hello memoryview"), "notes.txt")
+    assert sections[0].text == "hello memoryview"
+
+
 def test_sections_carried_by_api_contract(tmp_path: Path) -> None:
     """TextSection stays frozen dataclass with stable field names."""
     section = TextSection(text="x", page=3, section=4)
