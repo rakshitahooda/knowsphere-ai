@@ -93,13 +93,17 @@ class DocumentIngestor:
         chunker_config: ChunkerConfig | None = None,
         embed_batch_size: int = _EMBED_BATCH,
     ) -> None:
+        if isinstance(max_upload_bytes, bool) or not isinstance(max_upload_bytes, int) or max_upload_bytes < 1:
+            raise ValueError("max_upload_bytes must be a positive integer")
+        if isinstance(embed_batch_size, bool) or not isinstance(embed_batch_size, int) or embed_batch_size < 1:
+            raise ValueError("embed_batch_size must be a positive integer")
         self._repository = repository
         self._vector_store = vector_store
         self._embedder = embedder
         self._uploads_dir = Path(uploads_dir)
         self._max_upload_bytes = max_upload_bytes
         self._chunker_config = chunker_config or ChunkerConfig()
-        self._embed_batch_size = max(1, embed_batch_size)
+        self._embed_batch_size = embed_batch_size
         self._uploads_dir.mkdir(parents=True, exist_ok=True)
 
     # ------------------------------------------------------------------ #

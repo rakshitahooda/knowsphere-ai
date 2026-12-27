@@ -90,6 +90,15 @@ def test_small_document_single_chunk(workspace: dict[str, Path]) -> None:
     assert meta.num_chunks == 1
 
 
+def test_ingestor_rejects_invalid_size_limits(workspace: dict[str, Path]) -> None:
+    for bad in (0, -1, True, 1.5, "20"):
+        with pytest.raises(ValueError, match="max_upload_bytes must be a positive integer"):
+            make_ingestor(workspace, max_upload_bytes=bad)
+    for bad in (0, -1, True, 1.5, "32"):
+        with pytest.raises(ValueError, match="embed_batch_size must be a positive integer"):
+            make_ingestor(workspace, embed_batch_size=bad)
+
+
 def test_content_type_recorded_from_upload(workspace: dict[str, Path]) -> None:
     ingestor = make_ingestor(workspace)
     meta = ingestor.ingest(
