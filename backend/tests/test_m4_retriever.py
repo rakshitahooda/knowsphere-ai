@@ -117,3 +117,20 @@ def test_invalid_config_rejected() -> None:
         RetrieverConfig(top_k=0)
     with pytest.raises(ValueError):
         RetrieverConfig(min_similarity=1.2)
+
+
+def test_retriever_rejects_coerced_top_k_and_threshold_values() -> None:
+    for bad_top_k in (True, 1.5, "3"):
+        with pytest.raises(ValueError, match="top_k must be an integer"):
+            RetrieverConfig(top_k=bad_top_k)  # type: ignore[arg-type]
+    for bad_floor in (True, "0.5"):
+        with pytest.raises(ValueError, match="min_similarity"):
+            RetrieverConfig(min_similarity=bad_floor)  # type: ignore[arg-type]
+
+    retriever = Retriever(store=object(), embedder=FakeEmbedder())
+    for bad_top_k in (True, 2.5, "2"):
+        with pytest.raises(ValueError, match="top_k must be an integer"):
+            retriever.retrieve("dog", top_k=bad_top_k)  # type: ignore[arg-type]
+    for bad_floor in (True, "0.5", float("nan")):
+        with pytest.raises(ValueError, match="min_similarity"):
+            retriever.retrieve("dog", min_similarity=bad_floor)  # type: ignore[arg-type]

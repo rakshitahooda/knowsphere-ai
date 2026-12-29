@@ -28,8 +28,14 @@ class RetrieverConfig:
     min_similarity: float = 0.30
 
     def __post_init__(self) -> None:
+        if isinstance(self.top_k, bool) or not isinstance(self.top_k, int):
+            raise ValueError("top_k must be an integer")
         if self.top_k < TOP_K_MIN:
             raise ValueError(f"top_k must be >= {TOP_K_MIN}")
+        if isinstance(self.min_similarity, bool) or not isinstance(
+            self.min_similarity, (int, float)
+        ):
+            raise ValueError("min_similarity must be a number within [0, 1]")
         if not 0.0 <= self.min_similarity <= 1.0:
             raise ValueError("min_similarity must be within [0, 1]")
 
@@ -56,12 +62,15 @@ class Retriever:
         """Embed *query* and return the most relevant chunks above the floor.
 
         ``top_k``/``min_similarity`` override the configured defaults
-        (per-request tuning); both are clamped/validated defensively.
+        (per-request tuning); top_k is clamped to bounds after an integer check.
         """
         effective_k = self._clamp_top_k(top_k if top_k is not None else self._config.top_k)
-        floor = (
-            self._config.min_similarity if min_similarity is None else float(min_similarity)
-        )
+        if min_similarity is None:
+            floor = self._config.min_similarity
+        elif isinstance(min_similarity, bool) or not isinstance(min_similarity, (int, float)):
+            raise ValueError("min_similarity must be a number within [0, 1]")
+        else:
+            floor = float(min_similarity)
         if not 0.0 <= floor <= 1.0:
             raise ValueError("min_similarity must be within [0, 1]")
 
@@ -71,4 +80,6 @@ class Retriever:
 
     @staticmethod
     def _clamp_top_k(value: int) -> int:
-        return max(TOP_K_MIN, min(TOP_K_MAX, int(value)))
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise ValueError("top_k must be an integer")
+        return max(TOP_K_MIN, min(TOP_K_MAX, value))
