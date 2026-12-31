@@ -14,6 +14,8 @@ footprint (16 GB RAM target).
 
 from __future__ import annotations
 
+import math
+import numbers
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -77,6 +79,8 @@ class ChromaVectorStore:
     ) -> int:
         """Index a document's chunks; deterministic ids make re-ingestion of
         the SAME document id idempotent (overwrites in place). Returns count."""
+        if not isinstance(document_id, str) or not document_id.strip():
+            raise VectorStoreError("document_id must be a nonempty string")
         if len(chunks) != len(vectors):
             raise VectorStoreError(
                 f"chunk/vector length mismatch: {len(chunks)} vs {len(vectors)}"
@@ -89,9 +93,25 @@ class ChromaVectorStore:
         metadatas: list[dict[str, Any]] = []
         embeddings: list[list[float]] = []
 
+        expected_dim: int | None = None
         for chunk, vector in zip(chunks, vectors, strict=True):
             if len(vector) == 0:
                 raise VectorStoreError("empty embedding vector")
+            # One collection has one vector dimension and cosine scores are
+            # meaningless for non-finite values: reject ragged or corrupted
+            # vectors here instead of letting the store fail opaquely (or
+            # index lengths it would silently mis-score later).
+            if expected_dim is None:
+                expected_dim = len(vector)
+            elif len(vector) != expected_dim:
+                raise VectorStoreError(
+                    f"embedding dimension mismatch: expected {expected_dim}, got {len(vector)}"
+                )
+            for component in vector:
+                if isinstance(component, bool) or not isinstance(component, numbers.Real):
+                    raise VectorStoreError("embedding components must be real numbers")
+                if not math.isfinite(float(component)):
+                    raise VectorStoreError("embedding components must be finite")
             ids.append(f"{document_id}:{chunk.index}")
             documents.append(chunk.text)
             metadatas.append(

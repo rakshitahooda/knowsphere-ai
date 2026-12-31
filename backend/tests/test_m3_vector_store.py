@@ -87,6 +87,42 @@ def test_empty_embedding_rejected(store: ChromaVectorStore) -> None:
         store.add_chunks("docX", [chunk("a", 0)], [[]])
 
 
+def test_blank_document_id_rejected(store: ChromaVectorStore) -> None:
+    for bad_id in ("", "   ", None, 7):
+        with pytest.raises(VectorStoreError, match="document_id must be a nonempty string"):
+            store.add_chunks(bad_id, [chunk("a", 0)], fake_vectors(["a"]))  # type: ignore[arg-type]
+
+
+def test_ragged_embedding_dimensions_rejected(store: ChromaVectorStore) -> None:
+    vectors = fake_vectors(["first text", "second text"])
+    vectors[1] = vectors[1][:-1]
+    with pytest.raises(VectorStoreError, match="dimension mismatch"):
+        store.add_chunks(
+            "docX",
+            [chunk("first text", 0), chunk("second text", 1)],
+            vectors,
+        )
+    assert store.chunk_count == 0
+
+
+def test_non_finite_embedding_components_rejected(store: ChromaVectorStore) -> None:
+    for bad in (float("nan"), float("inf"), float("-inf")):
+        vector = fake_vectors(["some text"])[0]
+        vector[0] = bad
+        with pytest.raises(VectorStoreError, match="must be finite"):
+            store.add_chunks("docX", [chunk("some text", 0)], [vector])
+    assert store.chunk_count == 0
+
+
+def test_non_numeric_embedding_components_rejected(store: ChromaVectorStore) -> None:
+    for bad in (True, "0.5", None):
+        vector = fake_vectors(["some text"])[0]
+        vector[0] = bad  # type: ignore[list-item]
+        with pytest.raises(VectorStoreError, match="must be real numbers"):
+            store.add_chunks("docX", [chunk("some text", 0)], [vector])
+    assert store.chunk_count == 0
+
+
 def test_page_none_roundtrips_via_sentinel(store: ChromaVectorStore) -> None:
     store.add_chunks("docN", [chunk("plain text chunk", 0, page=None)], fake_vectors(["plain text chunk"]))
 
