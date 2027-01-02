@@ -123,6 +123,32 @@ def test_non_numeric_embedding_components_rejected(store: ChromaVectorStore) -> 
     assert store.chunk_count == 0
 
 
+def test_search_rejects_invalid_inputs(store: ChromaVectorStore) -> None:
+    # The fixture store is empty: validation must still run first.
+    good = fake_vectors(["some text"])[0]
+    for bad_top_k in (0, -1, 2.5, True, "3"):
+        with pytest.raises(VectorStoreError, match="top_k must be a positive integer"):
+            store.search(good, top_k=bad_top_k)  # type: ignore[arg-type]
+    for bad_document_id in ("", "   ", 7):
+        with pytest.raises(VectorStoreError, match="document_id must be a nonempty string"):
+            store.search(good, document_id=bad_document_id)  # type: ignore[arg-type]
+    for bad_vector in ([], None, "abc", 42):
+        with pytest.raises(VectorStoreError, match="query_vector must be a nonempty"):
+            store.search(bad_vector, top_k=1)  # type: ignore[arg-type]
+    for bad_component in (True, "0.5", None):
+        vector = list(good)
+        vector[0] = bad_component  # type: ignore[list-item]
+        with pytest.raises(VectorStoreError, match="must be real numbers"):
+            store.search(vector, top_k=1)
+    for bad_component in (float("nan"), float("inf")):
+        vector = list(good)
+        vector[0] = bad_component
+        with pytest.raises(VectorStoreError, match="must be finite"):
+            store.search(vector, top_k=1)
+    # A valid search on the empty store still returns no hits.
+    assert store.search(good, top_k=1) == []
+
+
 def test_page_none_roundtrips_via_sentinel(store: ChromaVectorStore) -> None:
     store.add_chunks("docN", [chunk("plain text chunk", 0, page=None)], fake_vectors(["plain text chunk"]))
 

@@ -155,13 +155,35 @@ class ChromaVectorStore:
         document_id: str | None = None,
     ) -> list[RetrievedChunk]:
         """Similarity search via the Embedder-produced query vector."""
+        # Validate before the empty-store shortcut: a bad vector, top_k or
+        # document filter must fail the same way whether or not any chunks
+        # are indexed yet, instead of silently returning no hits.
+        if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k < 1:
+            raise VectorStoreError("top_k must be a positive integer")
+        if document_id is not None and (not isinstance(document_id, str) or not document_id.strip()):
+            raise VectorStoreError("document_id must be a nonempty string")
+        if query_vector is None or isinstance(query_vector, (str, bytes)):
+            raise VectorStoreError("query_vector must be a nonempty sequence of real numbers")
+        try:
+            components = list(query_vector)
+        except TypeError:
+            raise VectorStoreError("query_vector must be a nonempty sequence of real numbers") from None
+        if not components:
+            raise VectorStoreError("query_vector must be a nonempty sequence of real numbers")
+        query_components: list[float] = []
+        for component in components:
+            if isinstance(component, bool) or not isinstance(component, numbers.Real):
+                raise VectorStoreError("query vector components must be real numbers")
+            if not math.isfinite(float(component)):
+                raise VectorStoreError("query vector components must be finite")
+            query_components.append(float(component))
         if self._collection.count() == 0:
             return []
         result = self._collection.query(
-            query_embeddings=[[float(v) for v in query_vector]],
-            n_results=max(1, top_k),
+            query_embeddings=[query_components],
+            n_results=top_k,
             include=["documents", "metadatas", "distances"],
-            where={"doc_id": document_id} if document_id else None,
+            where={"doc_id": document_id} if document_id is not None else None,
         )
         hits: list[RetrievedChunk] = []
         documents_col = result.get("documents") or []
